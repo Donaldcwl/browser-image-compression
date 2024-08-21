@@ -22,7 +22,9 @@
   <label for="maxSizeMB">maxSizeMB:
     <input type="number" id="maxSizeMB" name="maxSizeMB" value="1" /></label><br />
   <label for="maxWidthOrHeight">maxWidthOrHeight:
-    <input type="number" id="maxWidthOrHeight" name="maxWidthOrHeight" value="1024" /></label>
+    <input type="number" id="maxWidthOrHeight" name="maxWidthOrHeight" value="1024" /></label><br />
+  <label for="alwaysKeepResolution">alwaysKeepResolution:
+    <input type="checkbox" id="alwaysKeepResolution" name="alwaysKeepResolution" value="false" /></label>    
   <hr />
   <div>
     <label for="web-worker">
@@ -117,6 +119,7 @@
     var controller
     document.querySelector("#version").innerHTML = imageCompression.version;
     function compressImage(event, useWebWorker) {
+      var startTime = performance.now();
       var file = event.target.files[0];
       var logDom, progressDom;
       if (useWebWorker) {
@@ -145,13 +148,16 @@
         useWebWorker: useWebWorker,
         onProgress: onProgress,
         preserveExif: true,
-        libURL: "https://cdn.jsdelivr.net/npm/browser-image-compression@"+selectedVersion+"/dist/browser-image-compression.js"
+        libURL: "https://cdn.jsdelivr.net/npm/browser-image-compression@"+selectedVersion+"/dist/browser-image-compression.js",
+        alwaysKeepResolution: document.querySelector("#alwaysKeepResolution").checked,
       };
       if (controller) {
         options.signal = controller.signal;
       }
       imageCompression(file, options)
         .then(function (output) {
+          var endTime = performance.now();
+
           logDom.innerHTML +=
             ", output size:" + (output.size / 1024 / 1024).toFixed(2) + "mb";
           console.log("output", output);
@@ -161,7 +167,7 @@
             downloadLink +
             '" download="' +
             file.name +
-            '">download compressed image</a>';
+            '">download compressed image</a>,&nbsp; execution time: '+`${endTime-startTime}`+'ms';
           // document.getElementById('preview-after-compress').src = downloadLink
           return uploadToServer(output);
         })
