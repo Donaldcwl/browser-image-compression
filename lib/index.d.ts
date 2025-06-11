@@ -7,6 +7,10 @@ export interface Options {
     maxSizeMB?: number;
     /** @default undefined */
     maxWidthOrHeight?: number;
+    /** @default undefined */
+    maxWidth?: number; // new: clamp width only (preserve aspect ratio)
+    /** @default undefined */
+    maxHeight?: number; // new: clamp height only (preserve aspect ratio)
     /** @default true */
     useWebWorker?: boolean;
     /** @default 10 */

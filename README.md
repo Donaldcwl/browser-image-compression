@@ -109,12 +109,15 @@ If this project helps you reduce the time to develop, you can buy me a cup of co
 ## API
 ### Main function
 ```javascript
-// you should provide one of maxSizeMB, maxWidthOrHeight in the options
+// you should provide one of maxSizeMB, maxWidthOrHeight, maxWidth, or maxHeight in the options
 const options: Options = { 
   maxSizeMB: number,            // (default: Number.POSITIVE_INFINITY)
   maxWidthOrHeight: number,     // compressedFile will scale down by ratio to a point that width or height is smaller than maxWidthOrHeight (default: undefined)
                                 // but, automatically reduce the size to smaller than the maximum Canvas size supported by each browser.
                                 // Please check the Caveat part for details.
+  maxWidth: number,             // (optional, new) clamp width only (preserve aspect ratio, no upscaling)
+  maxHeight: number,            // (optional, new) clamp height only (preserve aspect ratio, no upscaling)
+                                // If both maxWidth and maxHeight are set, the most restrictive is used. If maxWidthOrHeight is also set, it is applied after maxWidth/maxHeight.
   onProgress: Function,         // optional, a function takes one progress argument (percentage from 0 to 100) 
   useWebWorker: boolean,        // optional, use multi-thread web worker, fallback to run in main-thread (default: true)
   libURL: string,               // optional, the libURL of this library for importing script in Web Worker (default: https://cdn.jsdelivr.net/npm/browser-image-compression/dist/browser-image-compression.js)
