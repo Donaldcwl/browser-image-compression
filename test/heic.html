@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>HEIC browser regression test</title>
+<pre id="result">Running…</pre>
+<script src="../dist/browser-image-compression.js"></script>
+<script type="module">
+  // Run npm run build, serve the repository over HTTP and open /test/heic.html.
+  // Synthetic 640 x 360 fixture, generated with FFmpeg smptebars and heifer 1.7.0.
+  const result = document.querySelector('#result');
+  const libURL = new URL('../dist/browser-image-compression.js', location.href).href;
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  async function run() {
+    const bytes = await (await fetch('./fixtures/bars.heic')).arrayBuffer();
+    const { default: compress } = await import('../dist/browser-image-compression.mjs');
+    for (const [runCompression, useWebWorker] of [[compress, false], [imageCompression, true]]) {
+      const file = new File([bytes], 'bars.HEIC', { type: 'image/heic', lastModified: 123 });
+      const output = await runCompression(file, { maxWidthOrHeight: 320, useWebWorker, libURL });
+      check(output.type === 'image/jpeg' && output.name === 'bars.jpg', 'Expected JPEG output');
+      check(output.lastModified === 123 && file.name === 'bars.HEIC', 'Unexpected metadata change');
+      const bitmap = await createImageBitmap(output);
+      check(bitmap.width === 320 && bitmap.height === 180, 'Unexpected thumbnail size');
+      bitmap.close();
+    }
+
+    const noType = new File([bytes], 'bars.heif');
+    const png = await compress(noType, { fileType: 'image/png', useWebWorker: false });
+    check(png.type === 'image/png' && png.name === 'bars.png', 'Expected PNG override');
+    const bitmap = await createImageBitmap(png);
+    check(bitmap.width === 640 && bitmap.height === 360, 'Expected original size');
+    bitmap.close();
+
+    const broken = new File([bytes.slice(0, 20)], 'bad.heic', { type: 'image/heic' });
+    const rejected = await compress(broken, { useWebWorker: false }).then(() => false, () => true);
+    check(rejected, 'Expected a truncated input to fail');
+  }
+  run().then(() => { result.textContent = 'Passed'; }, (error) => {
+    result.textContent = error.stack || error.message;
+  });
+</script>

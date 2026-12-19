@@ -1,4 +1,5 @@
 ## 2.0.3 (TBC 2023)
+* feature: convert HEIC and HEIF still images to JPEG or another supported output [#79](https://github.com/Donaldcwl/browser-image-compression/issues/79)
 * fixed: image with large size may result in an a 0 byte broken image [#198](https://github.com/Donaldcwl/browser-image-compression/issues/198)
 * fixed: skip copy Exif metadata when fails [#187](https://github.com/Donaldcwl/browser-image-compression/issues/187)
 * fixed: raise error if image file is corrupted / cannot be loaded [#194](https://github.com/Donaldcwl/browser-image-compression/issues/194)

@@ -125,7 +125,7 @@ const options: Options = {
   // following options are for advanced users
   maxIteration: number,         // optional, max number of iteration to compress the image (default: 10)
   exifOrientation: number,      // optional, see https://stackoverflow.com/a/32490603/10395024
-  fileType: string,             // optional, fileType override e.g., 'image/jpeg', 'image/png' (default: file.type)
+  fileType: string,             // optional, fileType override e.g., 'image/jpeg', 'image/png' (default: image/jpeg for HEIC and HEIF, otherwise file.type)
   initialQuality: number,       // optional, initial quality value between 0 and 1 (default: 1)
   alwaysKeepResolution: boolean // optional, only reduce quality, always keep width and height (default: false)
 }
@@ -193,6 +193,18 @@ You can include the following script to load the core-js polyfill:
 ```html
 <script src="https://cdnjs.cloudflare.com/ajax/libs/core-js/3.21.1/minified.min.js"></script>
 ```
+
+### HEIC and HEIF input
+
+Pass a still HEIC or HEIF file to the regular compression function. The default output is JPEG. Set `fileType` to choose another supported output, such as PNG for transparency.
+
+```js
+const jpeg = await imageCompression(heicFile, { maxWidthOrHeight: 1600, maxSizeMB: 1 })
+```
+
+Files with an empty or generic MIME type are recognized by their `.heic` or `.heif` extension. Only the primary image is decoded. Its orientation is applied during decoding. HEIC metadata is not copied. The requested size limit applies to the output, which can be larger than its HEIC source.
+
+The library loads [heifer-js](https://github.com/HarpeLm/Heifer) on demand. When self-hosting, serve `browser-image-compression-heic.mjs` as JavaScript alongside the library, including the copy at `libURL` used by the worker. Use a bundler that supports dynamic imports. HEIC decoding requires WebAssembly SIMD, `DecompressionStream`, and `createImageBitmap`. A strict CSP must allow WebAssembly compilation.
 
 ### Webp support
 The webp compression is supported on major browsers. Please see https://caniuse.com/mdn-api_offscreencanvas_converttoblob_option_type_parameter_webp for browser compatibility.

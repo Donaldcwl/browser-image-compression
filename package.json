@@ -39,6 +39,7 @@
     "dist"
   ],
   "dependencies": {
+    "heifer-js": "^1.7.0",
     "uzip": "0.20201231.0"
   },
   "devDependencies": {

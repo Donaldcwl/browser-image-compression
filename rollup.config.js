@@ -7,6 +7,7 @@ import { nodeResolve } from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
 import path from 'path';
+import { readFileSync } from 'fs';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 const pkg = require('./package.json');
@@ -60,12 +61,24 @@ const plugins = [
   }),
 ];
 
-export default {
+// Both single-file builds can load the same decoder next to the library.
+const paths = { 'heifer-js': './browser-image-compression-heic.mjs' };
+
+export default [{
+  input: 'lib/heic-decoder.js',
+  plugins: [nodeResolve()],
+  output: {
+    file: 'dist/browser-image-compression-heic.mjs',
+    format: 'es',
+    banner: `/*!\n${readFileSync(path.join(path.dirname(require.resolve('heifer-js')), 'LICENSE-MIT'), 'utf8')}*/`,
+  },
+}, {
   input: 'lib/index.js',
   plugins,
   external,
   output: [
     {
+      paths,
       file: pkg.main,
       name: 'imageCompression',
       format: 'umd',
@@ -75,6 +88,7 @@ export default {
       },
     },
     {
+      paths,
       file: pkg.module,
       format: 'es',
       sourcemap: true,
@@ -83,4 +97,4 @@ export default {
       },
     },
   ],
-};
+}];
